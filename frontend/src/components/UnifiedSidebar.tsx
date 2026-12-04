@@ -1,0 +1,3 @@
+import NavigationIcon from "./NavigationIcon";
+import type {NavGroup} from "../navigation/roleNavigation";
+export default function UnifiedSidebar({groups,page,collapsed,toggle,select}:{groups:NavGroup[];page:string;collapsed:boolean;toggle:()=>void;select:(page:string)=>void}){return <aside className="sa-side"><button aria-expanded={!collapsed} aria-controls="unified-nav" onClick={toggle}>{collapsed?"Show menu":"Hide menu"}</button><nav id="unified-nav" hidden={collapsed} aria-label="Console navigation">{groups.map(g=><section key={g.label}><h2>{g.label}</h2>{g.items.map(item=><button key={item} aria-current={page===item?"page":undefined} onClick={()=>select(item)}><NavigationIcon page={item}/>{item}</button>)}</section>)}</nav></aside>;}

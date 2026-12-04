@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "display": {
+    "default_provider": "google",
+    "admin_configurable": true,
+    "providers": {
+      "google": {
+        "enabled": true,
+        "server_key_env": "GOOGLE_MAPS_API_KEY",
+        "browser_key_env": "GOOGLE_MAPS_BROWSER_API_KEY"
+      },
+      "aws": {
+        "enabled": false,
+        "region": null,
+        "map_name": null
+      },
+      "mappls": {
+        "enabled": false,
+        "browser_key_env": "MAPPLS_BROWSER_API_KEY"
+      },
+      "maplibre": {
+        "enabled": false,
+        "style_url": null
+      }
+    }
+  },
+  "routing": {
+    "provider": "valhalla",
+    "base_url": null
+  },
+  "geocoding": {
+    "provider": "nominatim",
+    "base_url": null
+  },
+  "traffic": {
+    "enabled": false
+  }
+}

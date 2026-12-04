@@ -1,0 +1,25 @@
+/* GETMAN V1 - Shared application branding */
+.getman-brand {
+    display: flex; align-items: center;
+    gap: 12px; min-width: 0;
+    font-family: var(--font-enterprise);
+}
+.getman-brand-icon {
+    display: grid; place-items: center;
+    width: 44px; height: 44px; flex-shrink: 0;
+    border-radius: var(--radius-navigation);
+    background: var(--gradient-primary);
+    color: #ffffff;
+    box-shadow: var(--shadow-navigation);
+}
+.getman-brand-copy {
+    display: flex; flex-direction: column; min-width: 0;
+}
+.getman-brand-copy strong {
+    font-size: 18px; font-weight: 800;
+    line-height: 1.2; letter-spacing: -.02em;
+}
+.getman-brand-copy small {
+    font-size: 12px; margin-top: 4px;
+    opacity: .85; overflow-wrap: anywhere;
+}

@@ -1,0 +1,1 @@
+export default function ConsoleCards({labels}:{labels:string[]}){return <div className="sa-grid">{labels.map(label=><section className="sa-card" key={label}><h2>{label}</h2><strong aria-label="Data unavailable">—</strong><small>Not connected</small></section>)}</div>;}

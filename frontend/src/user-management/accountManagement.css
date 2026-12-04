@@ -1,0 +1,178 @@
+.gum-page {
+  color: inherit;
+  font-family: inherit;
+  min-width: 0;
+}
+
+.gum-heading h2 {
+  margin: 0 0 18px;
+}
+
+.gum-tabs,
+.gum-actions,
+.gum-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.gum-tabs {
+  margin-bottom: 16px;
+}
+
+.gum-panel {
+  background: var(--panel-background, #fff);
+  border: 1px solid #dbe3ec;
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.gum-grid,
+.gum-summary {
+  display: grid;
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.gum-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 14px;
+}
+
+.gum-page input,
+.gum-page select {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  font: inherit;
+  background: #fff;
+  color: #172f4d;
+}
+
+.gum-page button {
+  padding: 10px 15px;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  font: inherit;
+  cursor: pointer;
+  background: #fff;
+  color: #172f4d;
+}
+
+.gum-page button[aria-pressed="true"],
+.gum-page .gum-primary {
+  background: var(--primary-color, #24598c);
+  color: white;
+  border-color: transparent;
+}
+
+.gum-page button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.gum-actions {
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.gum-summary {
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+  margin-bottom: 20px;
+}
+
+.gum-summary > div {
+  padding: 16px;
+  border: 1px solid #dbe3ec;
+  border-radius: 6px;
+}
+
+.gum-summary strong {
+  display: block;
+  font-size: 26px;
+  margin-top: 8px;
+}
+
+.gum-filters {
+  margin-bottom: 16px;
+}
+
+.gum-table-wrap {
+  overflow-x: auto;
+}
+
+.gum-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.gum-table th,
+.gum-table td {
+  padding: 12px;
+  border-bottom: 1px solid #dbe3ec;
+}
+
+.gum-table th {
+  background: #eff3f8;
+  color: #172f4d;
+}
+
+.gum-error {
+  color: #b91c1c;
+}
+
+.gum-success {
+  color: #166534;
+}
+
+.gum-notice {
+  color: #64748b;
+}
+
+@media (max-width: 700px) {
+  .gum-grid,
+  .gum-summary {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Super Admin account approval */
+.gum-approve {
+    background: #142d4c;
+    color: #fff;
+    border: 1px solid #142d4c;
+    border-radius: 6px;
+    padding: 7px 12px;
+    font: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.gum-approve:hover:not(:disabled) {
+    background: #244b76;
+}
+
+.gum-approve:focus-visible {
+    outline: 2px solid #356ca5;
+    outline-offset: 2px;
+}
+
+.gum-approve:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.gum-approval-notice {
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 10px 12px;
+    overflow-wrap: anywhere;
+}

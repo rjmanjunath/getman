@@ -1,0 +1,12 @@
+/* Extend existing GETMAN theme; no global login styles. */
+.unified-console .sa-main {min-width:0; overflow-wrap:anywhere;}
+.unified-console .sa-main form {max-width:48rem;}
+.unified-console .sa-main fieldset {border:0; padding:0; min-width:0;}
+.unified-console .sa-main label {margin-block:.65rem;}
+.unified-console .sa-main input {display:block; width:100%; box-sizing:border-box; padding:.65rem; border:1px solid #94a3b8; border-radius:.35rem; font:inherit;}
+.unified-console .sa-main table {width:100%; border-collapse:collapse;}
+.unified-console .sa-main th,.unified-console .sa-main td {padding:.65rem; text-align:left; border-bottom:1px solid #94a3b8;}
+.unified-console .sa-main button:focus-visible {outline:2px solid currentColor; outline-offset:3px;}
+.unified-console .ui-table-wrap {overflow-x:auto;}
+@media(max-width:720px){.unified-console .sa-body{display:flex;flex-direction:column}.unified-console .sa-side{width:auto;max-width:none}.unified-console .sa-top{flex-wrap:wrap}.unified-console .sa-main{padding:1rem}}
+

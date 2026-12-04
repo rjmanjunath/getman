@@ -1,0 +1,27 @@
+.gm-monitor-summary {
+  margin: 1rem 0;
+}
+
+.gm-monitor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  gap: 12px;
+}
+
+.gm-monitor-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.gm-monitor-metric span {
+  font-size: 0.85rem;
+}
+
+.gm-monitor-metric strong {
+  font-size: 1.75rem;
+  font-variant-numeric: tabular-nums;
+}

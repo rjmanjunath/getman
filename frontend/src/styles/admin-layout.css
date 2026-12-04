@@ -1,0 +1,31 @@
+/* GETMAN V1 - ADMIN Application Layout */
+.admin-layout {
+    display: flex; min-height: 100vh;
+    background: var(--color-background);
+}
+.admin-content {
+    flex: 1; min-width: 0; padding: 24px;
+}
+.admin-header {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-medium);
+    padding: 16px 24px; margin-bottom: 24px;
+}
+.admin-header h1 { margin: 0; font-size: 24px; }
+.admin-header p {
+    margin: 4px 0 0; font-size: 13px;
+    color: var(--color-muted);
+}
+/* Keep desktop navigation independently scrollable. */
+@media (min-width: 769px) {
+    .admin-layout > .admin-sidebar {
+        position: sticky; top: 0; height: 100vh;
+    }
+}
+/* Stack navigation and content on mobile devices. */
+@media (max-width: 768px) {
+    .admin-layout { flex-direction: column; }
+    .admin-content { padding: 16px; }
+    .admin-header { padding: 16px; }
+}

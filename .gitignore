@@ -1,0 +1,39 @@
+# Credentials
+.env*
+*.pem
+*.key
+*.p12
+*.pfx
+*credential*
+*secret*
+.datalogger-auth*
+.npmrc
+
+# Dependencies
+node_modules/
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Runtime and build
+runtime/
+backups/
+logs/
+storage/
+dist/
+build/
+.cache/
+*.log
+
+# Database dumps
+*.dump
+*.sql.gz
+*.sqlite
+*.sqlite3
+*.bak
+
+# Local settings
+.vscode/
+.idea/
+.DS_Store

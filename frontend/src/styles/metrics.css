@@ -1,0 +1,26 @@
+/* GETMAN V1 - Dashboard Metric Cards */
+.metric-grid {
+    display: grid; gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+}
+.metric-card {
+    min-width: 0; padding: 20px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-medium);
+    border-left: 4px solid var(--metric-accent);
+    --metric-accent: var(--color-primary);
+}
+/* Status colors supplement explicit textual labels. */
+.metric-normal { --metric-accent: var(--color-normal); }
+.metric-low { --metric-accent: var(--color-low); }
+.metric-critical { --metric-accent: var(--color-critical); }
+.metric-offline { --metric-accent: var(--color-offline); }
+.metric-label { margin: 0; font-size: 14px; font-weight: 600; }
+.metric-value {
+    margin: 8px 0; font-size: 32px; font-weight: 700;
+    font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.metric-description {
+    margin: 0; font-size: 13px; color: var(--color-muted);
+}

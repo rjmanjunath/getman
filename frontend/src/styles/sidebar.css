@@ -1,0 +1,67 @@
+/* GETMAN V1 - Responsive ADMIN Sidebar */
+.admin-sidebar {
+    width: var(--sidebar-width); flex-shrink: 0;
+    background: var(--color-navigation); color: white;
+    padding: 16px; overflow-y: auto;
+}
+.admin-sidebar.collapsed { width: 112px; }
+.sidebar-brand { display: grid; gap: 12px; margin-bottom: 24px; }
+.sidebar-group { margin-bottom: 20px; }
+.sidebar-group h2 {
+    font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.08em; color: #94a3b8;
+}
+/* Active navigation is visual, not an authorization decision. */
+.admin-sidebar button {
+    width: 100%; min-height: 44px; padding: 10px;
+    text-align: left; border: 0; color: white;
+    background: transparent; border-radius: var(--radius-small);
+}
+.admin-sidebar button:hover { background: #334155; }
+.admin-sidebar button[aria-current="page"] {
+    background: var(--color-primary); font-weight: 600;
+}
+.admin-sidebar button:focus-visible { outline-color: #5eead4; }
+/* Stack navigation above content on narrow screens. */
+@media (max-width: 768px) {
+    .admin-sidebar, .admin-sidebar.collapsed { width: 100%; }
+}
+
+/* GETMAN V1 - Enterprise sidebar enhancements */
+.admin-sidebar {
+    background: var(--gradient-navigation);
+    font-family: var(--font-enterprise);
+}
+.sidebar-brand strong { font-size: 20px; letter-spacing: .03em; }
+.sidebar-group h2 { color: var(--color-navigation-muted); }
+.sidebar-group button { border-radius: var(--radius-navigation); }
+.sidebar-group button:hover {
+    background: var(--color-navigation-hover);
+}
+.sidebar-group button[aria-current="page"] {
+    background: var(--gradient-primary);
+    box-shadow: var(--shadow-navigation);
+}
+@media (min-width: 769px) {
+    .admin-sidebar { width: var(--sidebar-expanded-width); }
+    .admin-sidebar.collapsed { width: var(--sidebar-compact-width); }
+}
+
+/* GETMAN V1 - Accessible navigation icon alignment */
+.sidebar-group button {
+    display: flex; align-items: center;
+    gap: 12px; font-size: 14px;
+    line-height: 1.4; padding: 12px;
+}
+.sidebar-group button svg {
+    flex: 0 0 18px; width: 18px; height: 18px;
+}
+.sidebar-group button span {
+    min-width: 0; overflow-wrap: anywhere;
+}
+.admin-sidebar button:focus-visible {
+    outline: 2px solid #67e8f9; outline-offset: -2px;
+}
+.admin-sidebar.collapsed .sidebar-brand strong {
+    font-size: 14px; text-align: center;
+}
