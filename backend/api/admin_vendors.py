@@ -1,32 +1,39 @@
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from backend.api.auth_identity import current_principal
 from backend.api.admin_guard import require_locked_admin
-from backend.auth.passwords_candidate import hash_password
+from backend.auth.passwords_candidate import hash_password, validate_new_password
 from backend.auth.user_lock_initialization import initialize_user_lock
 
 router = APIRouter(prefix="/api/admin/vendors", tags=["Vendors"])
 
 class VendorRegistration(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True, str_strip_whitespace=True)
+    model_config = ConfigDict(extra="forbid", strict=True, hide_input_in_errors=True)
     username: str = Field(min_length=3,max_length=100)
     email: str = Field(min_length=5,max_length=255)
-    password: str = Field(min_length=12,max_length=72)
+    password: str = Field(repr=False)
     full_name: str = Field(min_length=1,max_length=200)
     business_name: str = Field(min_length=1,max_length=255)
     registration_number: str | None = Field(default=None,max_length=100)
+
+    @field_validator("username", "email", "full_name", "business_name", "registration_number", mode="before")
+    @classmethod
+    def trim_profile(cls, value):
+        return value.strip() if isinstance(value, str) else value
 
 @router.post("",status_code=201)
 def register(body: VendorRegistration, principal=Depends(current_principal)):
     from backend.main import development_engine
     if principal.role.value != "ADMIN":
         raise HTTPException(403,"Administrator required")
-    if len(body.password.encode("utf-8")) > 72:
-        raise HTTPException(422,"Invalid password length")
+    try:
+        validate_new_password(body.password)
+    except ValueError:
+        raise HTTPException(422,"Invalid password") from None
     args = body.model_dump(exclude={"password"})
     args["password_hash"] = hash_password(body.password)
     engine = development_engine().execution_options(isolation_level="READ COMMITTED")

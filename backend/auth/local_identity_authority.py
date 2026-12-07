@@ -71,7 +71,13 @@ def authorize_local_identity(db, uid, roles, revision):
         return False
 
     if roles == ("SUPER_ADMIN",):
-        return False
+        from backend.auth.local_super_admin_v2 import (
+            authorize_local_super_admin_v2,
+        )
+
+        return authorize_local_super_admin_v2(
+            db, uid, revision
+        )
 
 
     if not local_authentication_allowed(db, uid):

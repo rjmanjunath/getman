@@ -10,6 +10,10 @@ from .account_authorized_read import (
     execute_authorized_read,
 )
 
+from .monitoring_cursor_bridge_v2 import (
+    execute_monitoring_cursor_read,
+)
+
 def timestamp(value):
     if value is None:
         return None
@@ -23,10 +27,10 @@ def timestamp(value):
     return value.astimezone(timezone.utc).isoformat()
 
 def read_account_page(
-    cursor, role, search="", status="", page=1
+    cursor, role, search="", status="", page=1, *, creator_id=None, vendor_id=None
 ):
     queries = build_monitor_queries(
-        role, search, status, page
+        role, search, status, page, creator_id=creator_id, vendor_id=vendor_id
     )
 
     cursor.execute(*queries["list"])
@@ -49,6 +53,7 @@ def read_account_page(
             "phone": row[4],
             "status": row[5],
             "created_at": timestamp(row[6]),
+            **({"can_resubmit": bool(row[7])} if creator_id is not None else {}),
         })
 
     active = int(counts.get("ACTIVE", 0))
@@ -84,6 +89,27 @@ def read_vendor_options(cursor):
         "possibly_truncated": len(rows) == 1000,
     }
 
+
+def read_scoped_account_page(cursor, role, search, status, page, *, creator_id, vendor_id):
+    result = read_account_page(
+        cursor, role, search, status, page, creator_id=creator_id, vendor_id=vendor_id
+    )
+    ids = tuple(int(item["id"]) for item in result["items"])
+    if not ids:
+        return result
+
+    def usernames(monitoring_cursor):
+        placeholders = ", ".join(["%s"] * len(ids))
+        monitoring_cursor.execute(
+            f"SELECT id, username FROM users WHERE id IN ({placeholders})", ids
+        )
+        return dict(monitoring_cursor.fetchall())
+
+    names = execute_monitoring_cursor_read(usernames)
+    for item in result["items"]:
+        item["username"] = names[int(item["id"])]
+    return result
+
 def monitor_authorized_accounts(
     connection_factory,
     verified_claims,
@@ -97,8 +123,10 @@ def monitor_authorized_accounts(
         connection_factory,
         verified_claims,
         source_authorizer,
-        lambda cursor, actor: read_account_page(
-            cursor, role, search, status, page
+        lambda cursor, actor: execute_monitoring_cursor_read(
+            lambda monitoring_cursor: read_account_page(
+                monitoring_cursor, role, search, status, page
+            )
         ),
     )
 
@@ -111,7 +139,7 @@ def monitor_authorized_vendors(
         connection_factory,
         verified_claims,
         source_authorizer,
-        lambda cursor, actor: read_vendor_options(
-            cursor
+        lambda cursor, actor: execute_monitoring_cursor_read(
+            read_vendor_options
         ),
     )

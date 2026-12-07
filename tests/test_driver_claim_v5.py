@@ -17,8 +17,8 @@ def test_v5_python_syntax():
 
 
 def test_vendor_lock_precedes_task_lock():
-    vendor = SOURCE.index("FROM vendors")
-    task = SOURCE.index("FROM tasks\\n                WHERE id = :task_id\\n                FOR UPDATE")
+    vendor = SOURCE.index("FROM vendors\n                WHERE id = :vendor_id\n                FOR UPDATE")
+    task = SOURCE.index("FROM tasks\n                WHERE id = :task_id\n                FOR UPDATE")
     assert vendor < task
 
 

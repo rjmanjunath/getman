@@ -31,6 +31,7 @@ SESSION_ID = "synthetic-integration-session"
 PERMISSION_CODE = "DEVICE_READ"
 DEVICE_ID = "TEST-001"
 FIELD_CODE = "GAS_LEVEL_READ"
+NON_OPERATIONAL_ROLES = (Role.SUPER_ADMIN, Role.CUSTOMER)
 
 
 @pytest.fixture
@@ -71,7 +72,7 @@ def authenticated_principal():
 
 
 def business_context(role, now):
-    if role in (Role.ADMIN, Role.SUBADMIN):
+    if role in (Role.ADMIN, Role.SUBADMIN, Role.SUPER_ADMIN, Role.CUSTOMER):
         return (), (), ()
     vendor = VendorContext(
         vendor_id=10,
@@ -195,6 +196,8 @@ def test_authenticated_admin_only_operations(authenticated_principal, role, oper
     )
     assert decision.allowed is (role is Role.ADMIN)
     expected = "AUTHORIZED_ADMIN" if role is Role.ADMIN else "ADMIN_ONLY_OPERATION"
+    if role is Role.CUSTOMER:
+        expected = "CUSTOMER_SCOPE_NOT_IMPLEMENTED"
     assert decision.reason_code == expected
 
 
@@ -213,6 +216,8 @@ def test_authenticated_restricted_fields(authenticated_principal, role, category
     )
     assert decision.allowed is (role is Role.ADMIN)
     expected = "AUTHORIZED_ADMIN" if role is Role.ADMIN else "RESTRICTED_FIELD_CATEGORY"
+    if role is Role.CUSTOMER:
+        expected = "CUSTOMER_SCOPE_NOT_IMPLEMENTED"
     assert decision.reason_code == expected
 
 
@@ -234,7 +239,11 @@ def test_authenticated_missing_grant(authenticated_principal, role, missing, rea
         **flags,
     )
     assert decision.allowed is (role is Role.ADMIN)
-    assert decision.reason_code == ("AUTHORIZED_ADMIN" if role is Role.ADMIN else reason)
+    if role is Role.ADMIN:
+        reason = "AUTHORIZED_ADMIN"
+    if role is Role.CUSTOMER:
+        reason = "CUSTOMER_SCOPE_NOT_IMPLEMENTED"
+    assert decision.reason_code == reason
 
 
 @pytest.mark.parametrize("own,status,enabled,new_op,allowed,reason", (
@@ -296,11 +305,15 @@ def test_authenticated_exact_scope(authenticated_principal, role, field_access):
     if field_access:
         decision = authorize_device_field(snapshot, field_code=FIELD_CODE, **args)
         assert decision.field_code == FIELD_CODE
-        assert decision.reason_code == "AUTHORIZED"
+        expected = (
+            "BUSINESS_IDENTITY_INELIGIBLE" if role in NON_OPERATIONAL_ROLES
+            else "AUTHORIZED"
+        )
     else:
         decision = evaluate_device_scope(snapshot, **args)
-        assert decision.reason_code == "AUTHORIZED_EXACT_DEVICE"
-    assert decision.allowed is True
+        expected = "AUTHORIZED_EXACT_DEVICE"
+    assert decision.reason_code == expected
+    assert decision.allowed is (expected != "BUSINESS_IDENTITY_INELIGIBLE")
     assert decision.user_id == USER_ID
     assert decision.device_id == DEVICE_ID
 
@@ -323,6 +336,8 @@ def test_authenticated_wrong_scope(authenticated_principal, role, field_access, 
     evaluator = authorize_device_field if field_access else evaluate_device_scope
     decision = evaluator(snapshot, **args)
     assert decision.allowed is False
+    if field_access and role in NON_OPERATIONAL_ROLES:
+        reason = "BUSINESS_IDENTITY_INELIGIBLE"
     assert decision.reason_code == reason
     assert decision.user_id == USER_ID
     assert decision.device_id == args["device_id"]
@@ -353,6 +368,8 @@ def test_authenticated_missing_records(authenticated_principal, role, field_acce
     evaluator = authorize_device_field if field_access else evaluate_device_scope
     decision = evaluator(snapshot, **args)
     assert decision.allowed is False
+    if field_access and role in NON_OPERATIONAL_ROLES:
+        reason = "BUSINESS_IDENTITY_INELIGIBLE"
     assert decision.reason_code == reason
 
 
@@ -376,6 +393,8 @@ def test_authenticated_revoked_grant(authenticated_principal, role, field_access
     evaluator = authorize_device_field if field_access else evaluate_device_scope
     decision = evaluator(snapshot, **args)
     assert decision.allowed is False
+    if field_access and role in NON_OPERATIONAL_ROLES:
+        reason = "BUSINESS_IDENTITY_INELIGIBLE"
     assert decision.reason_code == reason
 
 

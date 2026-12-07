@@ -19,6 +19,14 @@ class ResultView:
     def scalars(self):
         return ScalarView(self.rows)
 
+    def one(self):
+        if len(self.rows) != 1:
+            raise AuthorityAdapterError(
+                "Expected exactly one result"
+            )
+
+        return self.rows[0]
+
     def scalar_one(self):
         if len(self.rows) != 1:
             raise AuthorityAdapterError(

@@ -183,6 +183,7 @@ def claim_gas_task(
             """),
             {"offer_id": offer[0]},
         )
+        require_one_row(update_result, "Accept offer")
 
         conn.execute(
             text("""
@@ -203,6 +204,7 @@ def claim_gas_task(
             """),
             {"worker_id": driver_worker_id},
         )
+        require_one_row(update_result, "Mark driver busy")
 
         update_result = conn.execute(
             text("""
@@ -213,6 +215,7 @@ def claim_gas_task(
             """),
             {"task_id": task_id},
         )
+        require_one_row(update_result, "Assign task")
 
         conn.execute(
             text("""
@@ -234,8 +237,4 @@ def claim_gas_task(
                 "assignment_id": result.lastrowid,
             },
         )
-        require_one_row(update_result, "Assign task")
-        require_one_row(update_result, "Mark driver busy")
-        require_one_row(update_result, "Accept offer")
-
         return result.lastrowid

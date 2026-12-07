@@ -1,0 +1,2 @@
+import type {Auction} from './auctionTypes';
+export function AuctionAward({rows,onAward}:{rows:Auction[];onAward:(id:string)=>void}){return <><h2>Confidential bid comparison</h2><p>Sample quotations only. Manual award, not automatic lowest-price selection.</p>{rows.filter(a=>a.status==='CLOSED').map(a=><section key={a.id}><h3>{a.id}</h3>{[['Vendor A',1250],['Vendor B',1180],['Vendor C',1320]].map(([name,amount])=><p key={name}>{name} — AED {amount} <button onClick={()=>{if(window.confirm(`Demo award to ${name}?`))onAward(a.id);}}>Select vendor</button></p>)}</section>)}</>;}

@@ -10,21 +10,28 @@ _password_context = CryptContext(
 )
 
 MAX_PASSWORD_BYTES = 72
+MIN_NEW_PASSWORD_LENGTH = 8
 
 
 def _validate_password(password: str) -> None:
     if not isinstance(password, str):
         raise ValueError("Invalid password")
 
-    if not password:
-        raise ValueError("Password cannot be empty")
+    if not password or "\x00" in password:
+        raise ValueError("Invalid password")
 
     if len(password.encode("utf-8")) > MAX_PASSWORD_BYTES:
         raise ValueError("Password exceeds bcrypt byte limit")
 
 
-def hash_password(password: str) -> str:
+def validate_new_password(password: str) -> None:
     _validate_password(password)
+    if len(password) < MIN_NEW_PASSWORD_LENGTH:
+        raise ValueError("Password must contain at least 8 characters")
+
+
+def hash_password(password: str) -> str:
+    validate_new_password(password)
     return _password_context.hash(password)
 
 

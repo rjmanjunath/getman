@@ -15,7 +15,7 @@ def utc(value):
     return None if value is None else value.replace(tzinfo=timezone.utc)
 
 def identity_lookup(*, user_id, session_id):
-    from backend.main import development_engine
+    from backend.auth.local_authentication_engine_v2 import authentication_engine as development_engine
     with development_engine().connect() as conn:
         row = conn.execute(text('\n            SELECT u.id,u.status,r.authorization_revision AS current_revision,\n                   s.session_id,s.user_id,s.issued_at,s.expires_at,\n                   s.last_activity_at,s.authorization_revision,s.revoked_at,s.identity_source,s.external_user_id,s.external_role\n            FROM users u\n            JOIN auth_user_revisions r ON r.user_id=u.id\n            JOIN auth_sessions s ON s.user_id=u.id\n            WHERE u.id=:uid AND s.session_id=:sid\n        '), dict(uid=user_id, sid=session_id)).mappings().one_or_none()
         if row is None:

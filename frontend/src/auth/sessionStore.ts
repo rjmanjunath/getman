@@ -458,23 +458,6 @@ export function sessionSnapshot():
         : null;
 }
 
-// Vendor03 private build candidate; never exports bearer tokens.
-export async function vendorRequest(action: 'list'|'create'|'approve'|'profile', body?: unknown, id?: string): Promise<unknown> {
- checkSessionExpiry();
- if (!tokens || !identity || signingOut || !['ADMIN','SUPER_ADMIN','SUBADMIN'].includes(identity.role)) throw new Error('Access denied');
- if (identity.role==='SUBADMIN' && action!=='create') throw new Error('Access denied');
- if ((action==='approve'||action==='profile') && (!id || !/^[1-9][0-9]{0,19}$/.test(id))) throw new Error('Invalid vendor ID');
- const operation=generation; const token=tokens.access_token;
- const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),15000);
- try {
-  const response=await fetch('/api/admin/vendors'+(action==='approve'?'/'+id+'/approve':action==='profile'?'/'+id+'/profile':''),{method:action==='list'||action==='profile'?'GET':'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},...(action==='create'?{body:JSON.stringify(body)}:{}),cache:'no-store',credentials:'same-origin',redirect:'error',signal:controller.signal});
-  if (!response.ok) throw new Error('Vendor request failed');
-  const result:unknown=await response.json();checkSessionExpiry();
-  if (generation!==operation || !tokens || signingOut) throw new Error('Session changed');
-  return result;
- } finally {clearTimeout(timer);}
-}
-
 export async function ownVendorProfile():Promise<unknown>{
  checkSessionExpiry();
  if(!tokens||!identity||identity.role!=='VENDOR'||signingOut)throw new Error('Access denied');
@@ -499,47 +482,29 @@ export async function monitoringRequest():Promise<unknown>{
  if(!response.ok)throw new Error('Telemetry unavailable');const result:unknown=await response.json();checkSessionExpiry();if(generation!==operation||!tokens||signingOut)throw new Error('Session changed');return result;}finally{clearTimeout(timer);}
 }
 
-export async function superAdminAccountRequest(
+export async function accountRequest(
     path: string,
     method: "GET" | "POST",
     body?: unknown
 ): Promise<unknown> {
     checkSessionExpiry();
-
-    if (
-        !tokens ||
-        !identity ||
-        identity.role !== "SUPER_ADMIN" ||
-        signingOut
-    ) {
-        throw new Error("Access denied");
+    if (!tokens || !identity || signingOut ||
+        !["SUPER_ADMIN", "ADMIN", "SUBADMIN", "VENDOR"].includes(identity.role)) {
+        throw new Error("Authorization denied");
     }
 
-    const accountEndpoint = /^(ADMIN|SUBADMIN|VENDOR|DRIVER|TECHNICIAN|vendor-options)(\?.*)?$/.test(path);
-
-  const statusEndpoint =
-    /^(ADMIN|SUBADMIN)\/[1-9][0-9]{0,19}\/status$/.test(path);
-
-  const approvalEndpoint =
-    /^(VENDOR|DRIVER|TECHNICIAN)\/[1-9][0-9]{0,19}\/approve$/.test(path);
-
-  if (!accountEndpoint && !statusEndpoint && !approvalEndpoint) {
-    throw new Error("Invalid account endpoint");
-  }
-
-  if ((statusEndpoint || approvalEndpoint) && method !== "POST") {
-    throw new Error("Invalid account endpoint method");
-  }
-
-    if (
-        method === "POST" &&
-        (path.includes("?") || path === "vendor-options")
-    ) {
-        throw new Error("Invalid account operation");
-    }
+    const account = /^(SUPER_ADMIN|ADMIN|SUBADMIN|VENDOR|DRIVER|TECHNICIAN)$/;
+    const lifecycle = /^(VENDOR|DRIVER|TECHNICIAN)\/[1-9][0-9]{0,19}\/(approve|reject|resubmit)$/;
+    const statusChange = /^SUBADMIN\/[1-9][0-9]{0,19}\/status$/.test(path);
+    const vendorProfile = /^VENDOR\/[1-9][0-9]{0,19}\/profile$/;
+    const valid = method === "GET"
+        ? path === "vendor-options" || vendorProfile.test(path) || account.test(path.split("?")[0] ?? "")
+        : account.test(path) || lifecycle.test(path) || (statusChange && identity.role === "SUPER_ADMIN");
+    if (!valid) throw new Error("Invalid account operation");
 
     const operation = generation;
     const actor = identity.user_id;
+    const role = identity.role;
     const controller = new AbortController();
 
     const timeout = setTimeout(
@@ -549,7 +514,7 @@ export async function superAdminAccountRequest(
 
     try {
         const response = await fetch(
-            "/api/super-admin/accounts/" + path,
+            "/api/v2/accounts/" + path,
             {
                 method,
                 headers: {
@@ -564,7 +529,11 @@ export async function superAdminAccountRequest(
                 redirect: "error",
                 signal: controller.signal
             }
-        );
+        ).catch(() => {
+            throw new Error(method === "POST"
+                ? "The outcome could not be confirmed. Refresh accounts before retrying."
+                : "Unable to load accounts.");
+        });
 
         checkSessionExpiry();
 
@@ -573,7 +542,7 @@ export async function superAdminAccountRequest(
             !tokens ||
             !identity ||
             identity.user_id !== actor ||
-            identity.role !== "SUPER_ADMIN" ||
+            identity.role !== role ||
             signingOut
         ) {
             throw new Error("Session changed");
@@ -585,9 +554,17 @@ export async function superAdminAccountRequest(
                 case 403:
                     throw new Error("Authorization denied");
                 case 409:
-                    throw new Error("Username or email already exists");
+                    if (statusChange) {
+                        const conflict: unknown = await response.json().catch(() => null);
+                        if (conflict && typeof conflict === "object" && "detail" in conflict &&
+                            conflict.detail === "Gas-filling task safety cannot be verified for this account") {
+                            throw new Error(conflict.detail);
+                        }
+                        throw new Error("The account status changed or this action is unavailable. Refresh accounts before retrying.");
+                    }
+                    throw new Error("Username, email, or employee ID already exists, or the account changed");
                 case 422:
-                    throw new Error("Invalid account information");
+                    throw new Error("Check the account information or current status");
                 case 503:
                     throw new Error(
                         "Check account monitor before retrying"
@@ -606,7 +583,7 @@ export async function superAdminAccountRequest(
             !tokens ||
             !identity ||
             identity.user_id !== actor ||
-            identity.role !== "SUPER_ADMIN" ||
+            identity.role !== role ||
             signingOut
         ) {
             throw new Error("Session changed");
@@ -615,5 +592,85 @@ export async function superAdminAccountRequest(
         return result;
     } finally {
         clearTimeout(timeout);
+    }
+}
+
+export async function historicalMonitoringRequest(
+    deviceId: string,
+    hours: number
+): Promise<unknown> {
+    checkSessionExpiry();
+
+    if (
+        !tokens ||
+        !identity ||
+        !["SUPER_ADMIN", "ADMIN", "SUBADMIN"]
+            .includes(identity.role) ||
+        signingOut
+    ) {
+        throw new Error("Access denied");
+    }
+
+    if (
+        !/^DEMO-00[1-5]$/.test(deviceId) ||
+        !Number.isInteger(hours) ||
+        hours < 1 ||
+        hours > 168
+    ) {
+        throw new Error("Invalid history selection");
+    }
+
+    const operation = generation;
+    const actor = identity.user_id;
+
+    const params = new URLSearchParams({
+        device_id: deviceId,
+        hours: String(hours)
+    });
+
+    const controller = new AbortController();
+
+    const timer = setTimeout(
+        () => controller.abort(),
+        15000
+    );
+
+    try {
+        const response = await fetch(
+            "/api/monitoring/history?" + params,
+            {
+                headers: {
+                    Authorization:
+                        "Bearer " + tokens.access_token
+                },
+                cache: "no-store",
+                credentials: "same-origin",
+                redirect: "error",
+                signal: controller.signal
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("History unavailable");
+        }
+
+        const result: unknown = await response.json();
+
+        checkSessionExpiry();
+
+        if (
+            generation !== operation ||
+            !tokens ||
+            !identity ||
+            identity.user_id !== actor ||
+            signingOut
+        ) {
+            throw new Error("Session changed");
+        }
+
+        return result;
+
+    } finally {
+        clearTimeout(timer);
     }
 }

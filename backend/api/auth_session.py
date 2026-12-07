@@ -51,7 +51,7 @@ class RefreshRequest(BaseModel):
 
 @lru_cache(maxsize=1)
 def repository():
-    from backend.main import development_engine
+    from backend.auth.local_authentication_engine_v2 import authentication_engine as development_engine
     engine = development_engine().execution_options(isolation_level='READ COMMITTED')
     return AuthenticationRepository(create_session_factory(engine))
 

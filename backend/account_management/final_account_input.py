@@ -1,4 +1,5 @@
 import re
+from backend.auth.passwords_candidate import validate_new_password
 
 ROLES = frozenset({
     "ADMIN",
@@ -82,23 +83,13 @@ def validate_creation_input(role,data):
     password=data.get("password")
     confirmation=data.get("confirm_password")
 
-    if (
-        not isinstance(password,str)
-        or not isinstance(confirmation,str)
-        or password!=confirmation
-        or len(password)<12
-        or not password.strip()
-        or "\x00" in password
-    ):
+    if not isinstance(confirmation, str) or password != confirmation:
         raise AccountInputError("Invalid password")
 
     try:
-        length=len(password.encode("utf-8"))
-    except UnicodeError:
+        validate_new_password(password)
+    except ValueError:
         raise AccountInputError("Invalid password") from None
-
-    if length>72:
-        raise AccountInputError("Invalid password length")
 
     if role=="VENDOR":
         result["business_name"]=field(

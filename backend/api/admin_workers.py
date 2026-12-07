@@ -7,16 +7,16 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from backend.api.auth_identity import current_principal
 from backend.api.admin_guard import require_locked_admin
-from backend.auth.passwords_candidate import hash_password
+from backend.auth.passwords_candidate import hash_password, validate_new_password
 from backend.auth.user_lock_initialization import initialize_user_lock
 
 router = APIRouter(prefix="/api/admin/workers", tags=["Workers"])
 
 class WorkerRegistration(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
+    model_config = ConfigDict(extra="forbid", strict=True, hide_input_in_errors=True)
     username: str = Field(min_length=3,max_length=100)
     email: str = Field(min_length=5,max_length=255)
-    password: str = Field(min_length=12,max_length=72)
+    password: str = Field(repr=False)
     full_name: str = Field(min_length=1,max_length=200)
     worker_type: Literal["DRIVER","TECHNICIAN"]
     vendor_id: int = Field(gt=0,le=18446744073709551615)
@@ -26,8 +26,10 @@ def register(body: WorkerRegistration, principal=Depends(current_principal)):
     from backend.main import development_engine
     if principal.role.value!="ADMIN":
         raise HTTPException(403,"Administrator required")
-    if len(body.password.encode("utf-8"))>72:
-        raise HTTPException(422,"Invalid password length")
+    try:
+        validate_new_password(body.password)
+    except ValueError:
+        raise HTTPException(422,"Invalid password") from None
     args=body.model_dump(exclude={"password"})
     args["hash"]=hash_password(body.password)
     try:

@@ -9,7 +9,7 @@ import pytest
 BASE = Path(__file__).resolve().parents[1] / "services"
 
 FILES = {
-    ".task_claim_evidence_v4.build":
+    "task_claim_evidence_v4_candidate.py":
     "6a5c753618f27ce8cb11bdd4df770e1c00a423b091c44080ebd2321192a71f91",
     "task_assignment_evidence_candidate.py":
     "6fec2365fac27bd78b74e73889d17189ae78a950c5dff77b4642260b41de06c5",
@@ -17,7 +17,7 @@ FILES = {
     "546dd7b869f5ff3a087ab7591f1eee4b691ba7452bee1bd269b1e085fa073684",
     "task_cancellation_evidence_candidate.py":
     "6994f805f717965e8b7a2a7596c8f70c71325820365b4469ca80b49c8fb32bb0",
-    ".task_reassignment_evidence_v3.build":
+    "task_reassignment_evidence_v3_candidate.py":
     "e44d243e5d63186a50aee4da43ae3e20bce09f3537ad4ab848850829ca490630",
 }
 

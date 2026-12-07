@@ -43,7 +43,7 @@ def login(body: LoginRequest, response: Response, request: Request):
         raise HTTPException(409, "Existing browser session")
     rate_limit_login(request, body.username)
     if body.source == "AUTO":
-        from backend.main import development_engine
+        from backend.auth.local_authentication_engine_v2 import authentication_engine as development_engine
         try:
             with development_engine().connect() as conn:
                 rows = conn.execute(text("SELECT u.username,u.status,u.deleted_at,e.id AS link_id,e.status AS link_status,e.identity_source FROM users u LEFT JOIN auth_external_identities e ON e.user_id=u.id WHERE u.username=:username LIMIT 2"), {"username":body.username}).mappings().all()
@@ -69,7 +69,7 @@ def login(body: LoginRequest, response: Response, request: Request):
         return browser_result(login_external(body, response), response, remember, started, persistent)
     if body.source != 'LOCAL':
         raise denied()
-    from backend.main import development_engine
+    from backend.auth.local_authentication_engine_v2 import authentication_engine as development_engine
     try:
         password_bytes = body.password.encode('utf-8')
         body.username.encode('utf-8')
@@ -100,12 +100,9 @@ def login(body: LoginRequest, response: Response, request: Request):
 
 def login_external(body, response):
     from backend.config import get_settings
-    from backend.main import development_engine
-    from pymysql import connect
-    from pymysql.cursors import DictCursor
-
-    from backend.auth.external_identity.runtime_factory import (
-        build_external_authenticator,
+    from backend.auth.local_authentication_engine_v2 import authentication_engine as development_engine
+    from backend.auth.external_identity.provider_runtime import (
+        build_selected_authenticator,
     )
     from backend.auth.external_identity.external_login_transaction import (
         issue_external_session,
@@ -115,16 +112,11 @@ def login_external(body, response):
     try:
         settings = get_settings()
 
-        if settings.external_auth_enabled is not True:
-            raise denied()
-
         engine = development_engine()
 
-        authenticator = build_external_authenticator(
+        authenticator = build_selected_authenticator(
             settings=settings,
             engine=engine,
-            connect=connect,
-            dictionary_cursor=DictCursor,
         )
 
         if authenticator is None:

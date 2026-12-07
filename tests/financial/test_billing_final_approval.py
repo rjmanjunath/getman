@@ -62,5 +62,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(fingerprint({'a':1,'b':2}),fingerprint({'b':2,'a':1})); self.assertNotEqual(fingerprint({'a':1}),fingerprint({'a':2}))
     def test_active_assignment(self):
         d=DB(); d.rows={'FROM task_assignments':[{'status':'ACTIVE'}]}
-        with self.assertRaisesRegex(Rejected,'active assignment'): verify(Cursor(d),{'id':1},{'id':6},{'id':4},lambda x:True,lambda *x:True)
+        with self.assertRaisesRegex(Rejected, 'active assignment'):
+            verify(Cursor(d), {'id': 1}, {'id': 6}, {'id': 4},
+                   lambda x: True, lambda *x: True, lambda *x: True)
 if __name__=='__main__': unittest.main(verbosity=2)

@@ -1,0 +1,21 @@
+import {useState} from 'react';
+import {admin,seed} from './auctionTypes';
+import type {Auction,Role} from './auctionTypes';
+const capacities:Record<string,number>={'DEMO-001':2000,'DEMO-002':3000,'DEMO-003':2500};
+export function AuctionCreateForm({role,onCreate}:{role:Role;onCreate:(a:Auction)=>void}){
+ const [type,T]=useState<Auction['type']>('GAS_FILLING');
+ const [device,D]=useState(seed[0]?.device??'');
+ const [duration,H]=useState('4');const [priority,P]=useState('Normal');
+ const [scope,S]=useState('');const [notes,N]=useState('');const [error,E]=useState('');
+ const d=seed.find(a=>a.device===device);const capacity=capacities[device];
+ const qty=d&&capacity!==undefined?capacity*Math.max(0,d.target-d.level)/100:0;
+ const clear=()=>{T('GAS_FILLING');D(seed[0]?.device??'');H('4');P('Normal');S('');N('');E('');};
+ if(role==='VENDOR')return null;
+ return <form className="am-create" onSubmit={e=>{e.preventDefault();E('');const h=Number(duration);if(!d||!Number.isFinite(h)||h<=0||h>168){E('Select a device and duration between 0 and 168 hours (demo limit).');return;}if(type==='SERVICE'&&!scope.trim()){E('Enter service scope.');return;}if(type==='GAS_FILLING'&&(!capacity||qty<=0)){E('No positive filling requirement.');return;}const pending=!admin(role);const deadline=pending?'Awaiting approval':new Date(Date.now()+h*3600000).toISOString();onCreate({...d,id:'DEMO-'+crypto.randomUUID().slice(0,8),type,deadline,status:pending?'PENDING_APPROVAL':'OPEN',durationHours:h,priority,instructions:notes.trim(),...(type==='SERVICE'?{serviceScope:scope.trim()}:{estimatedLitres:qty,capacityLitres:capacity??0})});}}>
+ <h2>Create Auction</h2><p className="am-demo">Sample data only — no live telemetry or publication.</p>
+ <section><h3>Auction information</h3><label>Reference<input readOnly value="Database generated in live system"/></label><label>Auction type<select value={type} onChange={e=>{T(e.target.value as Auction['type']);E('');}}><option value="GAS_FILLING">Gas Filling</option><option value="SERVICE">Service</option></select></label><label>Device / Site<select value={device} onChange={e=>D(e.target.value)}>{seed.map(a=><option key={a.device} value={a.device}>{a.device} — {a.site}</option>)}</select></label></section>
+ {d&&<section><h3>Site and device information</h3><dl className="am-facts"><dt>Device ID</dt><dd>{d.device}</dd><dt>Customer</dt><dd>Demo Customer</dd><dt>Site</dt><dd>{d.site}</dd><dt>Address</dt><dd>Dubai, UAE (sample)</dd><dt>Connectivity</dt><dd>Simulated online</dd><dt>Telemetry timestamp</dt><dd>Not connected — sample snapshot</dd></dl></section>}
+ {type==='GAS_FILLING'&&d?<section><h3>Approved gas configuration (sample)</h3><div className="am-metrics"><section>Current level<strong>{d.level}%</strong></section><section>Approved target<strong>{d.target}%</strong></section></div><meter min={0} max={100} value={d.level}/><dl className="am-facts"><dt>Gas type</dt><dd>LPG</dd><dt>Tank capacity</dt><dd>{capacity??'Unavailable'} L</dd><dt>Estimated volume</dt><dd>{qty.toLocaleString()} L</dd></dl><small>Illustrative linear volume estimate only; actual calibration not verified. Target is read-only.</small></section>:type==='SERVICE'?<section><h3>Service requirement</h3><label>Service scope *<textarea required value={scope} onChange={e=>S(e.target.value)} maxLength={1000}/></label></section>:null}
+ <section><h3>Bidding configuration</h3><label>Priority<select value={priority} onChange={e=>P(e.target.value)}>{['Normal','Urgent','Critical'].map(x=><option key={x}>{x}</option>)}</select></label><label>Duration (hours) *<input required type="number" min="0.25" max="168" step="0.25" value={duration} onChange={e=>H(e.target.value)}/></label><p>Opening: on publication. Closing: opening + duration. UAE time (UTC+4).</p><label>Currency<input readOnly value="AED"/></label><label>Additional instructions<textarea value={notes} onChange={e=>N(e.target.value)} maxLength={1000}/></label></section>
+ <p>Confidential bids. Manual award. {admin(role)?'Direct publication permitted.':'Admin approval required before publication.'}</p>{error&&<p role="alert">{error}</p>}<div className="am-actions"><button type="button" onClick={clear}>Clear</button><button type="submit">{admin(role)?'Publish demo auction':'Submit demo for approval'}</button></div></form>;
+}

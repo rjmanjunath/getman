@@ -76,6 +76,10 @@ def production_connection():
 
 
 def create_database_engine() -> Engine:
+    if get_settings().app_env == "development":
+        from backend.database_local import create_local_engine
+        return create_local_engine()
+
     production_url()
 
     engine = create_engine(

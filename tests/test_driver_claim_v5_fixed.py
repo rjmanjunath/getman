@@ -19,14 +19,14 @@ def test_v5_python_syntax():
 
 def test_vendor_lock_precedes_task_lock():
     vendor_matches = list(re.finditer(
-        r"FROM\\s+vendors\\s+WHERE\\s+id\\s*=\\s*:vendor_id"
-        r"\\s+FOR\\s+UPDATE",
+        r"FROM\s+vendors\s+WHERE\s+id\s*=\s*:vendor_id"
+        r"\s+FOR\s+UPDATE",
         SOURCE,
         re.IGNORECASE,
     ))
     task_matches = list(re.finditer(
-        r"FROM\\s+tasks\\s+WHERE\\s+id\\s*=\\s*:task_id"
-        r"\\s+FOR\\s+UPDATE",
+        r"FROM\s+tasks\s+WHERE\s+id\s*=\s*:task_id"
+        r"\s+FOR\s+UPDATE",
         SOURCE,
         re.IGNORECASE,
     ))

@@ -176,9 +176,11 @@ def rotation_fixture():
     return session, token, raw, responses
 
 
-def test_successful_rotation_transaction():
+@pytest.mark.parametrize("role", ["ADMIN", "SUBADMIN"])
+def test_successful_rotation_transaction(role):
     session, token, raw, responses = rotation_fixture()
     db = FakeDatabase(responses + [FakeResult() for _ in range(4)])
+    db.account_roles = [role]
     factory = FakeSessionFactory(db)
     result = AuthenticationRepository(factory).rotate_refresh_token(
         raw, now=NOW + timedelta(minutes=1), lifetime_seconds=3600
@@ -914,7 +916,7 @@ def test_current_contract_inactive_account(status):
 
 
 @pytest.mark.parametrize("roles", [
-    [], ["ADMIN", "CUSTOMER"], ["SUBADMIN"], ["UNKNOWN"],
+    [], ["ADMIN", "CUSTOMER"], ["UNKNOWN"],
 ])
 def test_current_contract_invalid_local_roles(roles):
     session, token, raw, responses = rotation_fixture()

@@ -31,8 +31,8 @@ class DevelopmentConnection:
         self._connection.close()
 
 def development_connection():
-    from backend.database import production_connection
+    from backend.database_runtime import runtime_connection
 
     return DevelopmentConnection(
-        production_connection()
+        runtime_connection()
     )

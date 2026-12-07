@@ -6,8 +6,8 @@ from .session_source_authority import (
     authorize_session_source,
 )
 
-from .external_identity.revalidation_runtime import (
-    build_external_revalidator,
+from .external_identity.provider_runtime import (
+    build_selected_revalidator,
 )
 
 
@@ -28,24 +28,16 @@ def authorize_bound_session(
     if binding.identity_source == "DATA_LOGGER":
 
         from backend.config import get_settings
-        from pymysql import connect
-        from pymysql.cursors import DictCursor
-
         settings = get_settings()
 
-        enabled = settings.external_auth_enabled
-
-        if enabled is not True:
-            return False
-
-        lookup = build_external_revalidator(
+        lookup = build_selected_revalidator(
             settings=settings,
-            connect=connect,
-            dictionary_cursor=DictCursor,
         )
 
         if not callable(lookup):
             return False
+
+        enabled = True
 
     return authorize_session_source(
         db,

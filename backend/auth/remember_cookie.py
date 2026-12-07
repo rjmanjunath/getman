@@ -5,8 +5,26 @@ SESSION_COOKIE = '__Host-getman-session'
 ORIGIN = 'https://getman.lifemedlink.com'
 MAX_AGE = 28800
 
+def allowed_browser_origin():
+    from backend.config import get_settings
+
+    environment = get_settings().app_env
+
+    if environment == "development":
+        from backend.database_local import require_local_environment
+
+        require_local_environment()
+
+        return "http://localhost:5173"
+
+    if environment == "production":
+        return ORIGIN
+
+    raise RuntimeError("Unsupported browser environment")
+
+
 def require_browser_origin(request):
-    if request.headers.getlist('origin') != [ORIGIN] or request.headers.getlist('x-getman-session') != ['remember-v1']:
+    if request.headers.getlist('origin') != [allowed_browser_origin()] or request.headers.getlist('x-getman-session') != ['remember-v1']:
         raise HTTPException(403, 'Invalid session request', headers={'Cache-Control':'no-store'})
 
 def persistence_preference(request):
